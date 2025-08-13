@@ -22,10 +22,13 @@ export class MemStorage implements IStorage {
   async createAnalysisSession(insertSession: InsertAnalysisSession): Promise<AnalysisSession> {
     const id = randomUUID();
     const session: AnalysisSession = {
-      ...insertSession,
       id,
+      userId: insertSession.userId ?? null,
       startTime: new Date(),
       endTime: null,
+      totalPredictions: insertSession.totalPredictions ?? 0,
+      averageConfidence: insertSession.averageConfidence ?? 0,
+      sessionData: insertSession.sessionData ?? null,
     };
     this.sessions.set(id, session);
     return session;
@@ -47,9 +50,16 @@ export class MemStorage implements IStorage {
   async createPrediction(insertPrediction: InsertPrediction): Promise<Prediction> {
     const id = randomUUID();
     const prediction: Prediction = {
-      ...insertPrediction,
       id,
+      sessionId: insertPrediction.sessionId ?? null,
       timestamp: new Date(),
+      emotion: insertPrediction.emotion,
+      sentiment: insertPrediction.sentiment,
+      predictionText: insertPrediction.predictionText,
+      confidence: insertPrediction.confidence,
+      facialExpression: insertPrediction.facialExpression ?? null,
+      audioSentiment: insertPrediction.audioSentiment ?? null,
+      engagementLevel: insertPrediction.engagementLevel ?? null,
     };
     this.predictions.set(id, prediction);
     return prediction;

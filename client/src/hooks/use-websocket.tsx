@@ -96,7 +96,7 @@ export function useWebSocket(sessionId: string, options: UseWebSocketOptions = {
     return () => {
       disconnect();
     };
-  }, [sessionId, connect, disconnect]);
+  }, [sessionId]);
 
   return {
     isConnected,

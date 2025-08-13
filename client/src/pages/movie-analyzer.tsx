@@ -69,12 +69,12 @@ export default function MovieAnalyzer() {
   }, [isRecording, sessionStartTime]);
 
   // API queries
-  const { data: session } = useQuery({
+  const { data: session } = useQuery<AnalysisSession>({
     queryKey: ['/api/sessions', sessionId],
     enabled: !!sessionId,
   });
 
-  const { data: predictions = [] } = useQuery({
+  const { data: predictions = [] } = useQuery<Prediction[]>({
     queryKey: ['/api/sessions', sessionId, 'predictions'],
     enabled: !!sessionId,
   });
@@ -216,15 +216,15 @@ export default function MovieAnalyzer() {
   };
 
   const handleExportSession = () => {
-    if (session && predictions.length > 0) {
+    if (session && Array.isArray(predictions) && predictions.length > 0) {
       const exportData = {
         session,
         predictions,
         summary: {
           totalPredictions: predictions.length,
-          averageConfidence: predictions.reduce((sum, p) => sum + p.confidence, 0) / predictions.length,
+          averageConfidence: predictions.reduce((sum: number, p: Prediction) => sum + p.confidence, 0) / predictions.length,
           sessionDuration,
-          dominantEmotion: predictions.reduce((acc, p) => {
+          dominantEmotion: predictions.reduce((acc: Record<string, number>, p: Prediction) => {
             acc[p.emotion] = (acc[p.emotion] || 0) + 1;
             return acc;
           }, {} as Record<string, number>),
@@ -248,8 +248,8 @@ export default function MovieAnalyzer() {
     }
   };
 
-  const currentPrediction = predictions[0] || null;
-  const recentPredictions = predictions.slice(1, 4);
+  const currentPrediction = Array.isArray(predictions) && predictions.length > 0 ? predictions[0] : null;
+  const recentPredictions = Array.isArray(predictions) ? predictions.slice(1, 4) : [];
 
   return (
     <div className="bg-slate-900 text-white min-h-screen">
@@ -291,7 +291,7 @@ export default function MovieAnalyzer() {
         {/* Analysis Metrics */}
         <AnalysisMetrics
           session={session || null}
-          predictions={predictions}
+          predictions={Array.isArray(predictions) ? predictions : []}
           sessionDuration={sessionDuration}
         />
 
@@ -312,7 +312,7 @@ export default function MovieAnalyzer() {
           size="icon"
           className="w-14 h-14 rounded-full shadow-xl bg-primary hover:bg-indigo-600"
           onClick={handleExportSession}
-          disabled={!session || predictions.length === 0}
+          disabled={!session || !Array.isArray(predictions) || predictions.length === 0}
           data-testid="button-export-session"
         >
           <Download className="h-6 w-6" />
