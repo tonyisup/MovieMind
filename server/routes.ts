@@ -99,10 +99,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/sessions/:id/predictions', async (req, res) => {
     try {
-      // Disable caching for predictions to ensure real-time updates
-      res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
-      res.set('Pragma', 'no-cache');
-      res.set('Expires', '0');
+      // DEBUG: Log every request to identify excessive calls
+      const timestamp = new Date().toISOString();
+      console.log(`[${timestamp}] PREDICTIONS REQUEST for session ${req.params.id} - Caller IP: ${req.ip}`);
+      
+      // Enable aggressive caching to reduce data usage
+      res.set('Cache-Control', 'max-age=30, must-revalidate');
       
       const limit = req.query.limit ? parseInt(req.query.limit as string) : undefined;
       const predictions = await storage.getRecentPredictions(req.params.id, limit);

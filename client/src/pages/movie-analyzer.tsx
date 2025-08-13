@@ -106,8 +106,8 @@ export default function MovieAnalyzer() {
   const { data: predictions = [] } = useQuery<Prediction[]>({
     queryKey: ['/api/sessions', sessionId, 'predictions'],
     enabled: !!sessionId,
-    refetchInterval: isRecording ? 15000 : false, // Poll every 15 seconds while recording - OPTIMIZED
-    staleTime: 10000, // Cache for 10 seconds
+    refetchInterval: false, // DISABLED: No automatic polling to save data
+    staleTime: 30000, // Cache for 30 seconds
   });
 
   // API mutations
@@ -149,12 +149,12 @@ export default function MovieAnalyzer() {
       return response.json();
     },
     onSuccess: (newPrediction) => {
-      // Immediately update the cache with the new prediction
+      // Immediately update the cache with the new prediction - NO invalidation to prevent refetching
       queryClient.setQueryData(['/api/sessions', sessionId, 'predictions'], (oldData: Prediction[] | undefined) => {
         const currentPredictions = oldData || [];
         return [newPrediction, ...currentPredictions];
       });
-      queryClient.invalidateQueries({ queryKey: ['/api/sessions', sessionId, 'predictions'] });
+      // REMOVED: queryClient.invalidateQueries to prevent excessive API calls
     },
   });
 
@@ -212,14 +212,14 @@ export default function MovieAnalyzer() {
   useEffect(() => {
     if (!isRecording || !sessionId) return;
 
-    // OPTIMIZED: Much longer intervals to reduce data usage
+    // SUPER OPTIMIZED: Very long intervals for minimal data usage
     const intervals = {
-      low: 30000,   // Every 30 seconds (240 predictions for 2-hour movie) 
-      medium: 20000, // Every 20 seconds (360 predictions for 2-hour movie)
-      high: 15000,   // Every 15 seconds (480 predictions for 2-hour movie)
+      low: 60000,   // Every 60 seconds (120 predictions for 2-hour movie) 
+      medium: 45000, // Every 45 seconds (160 predictions for 2-hour movie)
+      high: 30000,   // Every 30 seconds (240 predictions for 2-hour movie)
     };
     
-    console.log(`Using ${predictionSensitivity} sensitivity with ${intervals[predictionSensitivity]}ms interval`);
+    console.log(`DATA OPTIMIZED: Using ${predictionSensitivity} sensitivity with ${intervals[predictionSensitivity]}ms interval`);
 
     // Generate first prediction after 5 seconds
     setTimeout(generatePrediction, 5000);
