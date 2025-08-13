@@ -106,6 +106,8 @@ export default function MovieAnalyzer() {
   const { data: predictions = [] } = useQuery<Prediction[]>({
     queryKey: ['/api/sessions', sessionId, 'predictions'],
     enabled: !!sessionId,
+    refetchInterval: isRecording ? 1000 : false, // Poll every second while recording
+    staleTime: 0, // Always consider data stale
   });
 
   // API mutations
@@ -146,7 +148,12 @@ export default function MovieAnalyzer() {
       });
       return response.json();
     },
-    onSuccess: () => {
+    onSuccess: (newPrediction) => {
+      // Immediately update the cache with the new prediction
+      queryClient.setQueryData(['/api/sessions', sessionId, 'predictions'], (oldData: Prediction[] | undefined) => {
+        const currentPredictions = oldData || [];
+        return [newPrediction, ...currentPredictions];
+      });
       queryClient.invalidateQueries({ queryKey: ['/api/sessions', sessionId, 'predictions'] });
     },
   });
@@ -177,7 +184,7 @@ export default function MovieAnalyzer() {
 
     const engagementLevel: Engagement = confidence > 80 ? 'very-high' : confidence > 60 ? 'high' : confidence > 40 ? 'medium' : 'low';
 
-    console.log('Generating prediction:', { emotion, sentiment, confidence, predictionText });
+
     
     createPredictionMutation.mutate({
       emotion,

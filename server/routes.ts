@@ -99,6 +99,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/sessions/:id/predictions', async (req, res) => {
     try {
+      // Disable caching for predictions to ensure real-time updates
+      res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+      res.set('Pragma', 'no-cache');
+      res.set('Expires', '0');
+      
       const limit = req.query.limit ? parseInt(req.query.limit as string) : undefined;
       const predictions = await storage.getRecentPredictions(req.params.id, limit);
       res.json(predictions);

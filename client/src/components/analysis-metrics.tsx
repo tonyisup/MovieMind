@@ -71,6 +71,7 @@ export function AnalysisMetrics({ session, predictions, sessionDuration }: Analy
               {predictions.length}
             </div>
             <div className="text-xs text-slate-400">Total Predictions</div>
+            <div className="text-xs text-slate-500 mt-1">Debug: {JSON.stringify(predictions.slice(0, 2))}</div>
           </div>
           <div className="text-center">
             <div className="text-2xl font-bold text-success" data-testid="average-confidence">
