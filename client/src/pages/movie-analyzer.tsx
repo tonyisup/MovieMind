@@ -106,8 +106,8 @@ export default function MovieAnalyzer() {
   const { data: predictions = [] } = useQuery<Prediction[]>({
     queryKey: ['/api/sessions', sessionId, 'predictions'],
     enabled: !!sessionId,
-    refetchInterval: isRecording ? 1000 : false, // Poll every second while recording
-    staleTime: 0, // Always consider data stale
+    refetchInterval: isRecording ? 10000 : false, // Poll every 10 seconds while recording
+    staleTime: 5000, // Cache for 5 seconds
   });
 
   // API mutations
@@ -208,18 +208,18 @@ export default function MovieAnalyzer() {
     });
   }, [isRecording, sessionId, facialAnalysis, audioAnalysis, createPredictionMutation]);
 
-  // Generate predictions based on sensitivity setting
+  // Generate predictions based on sensitivity setting - optimized for data usage
   useEffect(() => {
     if (!isRecording || !sessionId) return;
 
     const intervals = {
-      low: 3000,
-      medium: 1500,
-      high: 500,
+      low: 30000,   // Every 30 seconds (240 predictions for 2-hour movie)
+      medium: 20000, // Every 20 seconds (360 predictions for 2-hour movie)
+      high: 15000,   // Every 15 seconds (480 predictions for 2-hour movie)
     };
 
-    // Generate first prediction immediately when recording starts
-    setTimeout(generatePrediction, 1000); // Wait 1 second for analysis to start
+    // Generate first prediction after 5 seconds
+    setTimeout(generatePrediction, 5000);
 
     const interval = setInterval(generatePrediction, intervals[predictionSensitivity]);
     return () => clearInterval(interval);

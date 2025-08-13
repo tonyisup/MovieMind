@@ -98,8 +98,8 @@ export function useFacialDetection(videoElement: HTMLVideoElement | null, enable
     if (intervalRef.current) return;
 
     setIsAnalyzing(true);
-    // Analyze every 500ms for real-time updates
-    intervalRef.current = window.setInterval(analyzeFrame, 500);
+    // Analyze every 5 seconds to reduce computation and data usage
+    intervalRef.current = window.setInterval(analyzeFrame, 5000);
   }, [analyzeFrame]);
 
   const stopAnalysis = useCallback(() => {
