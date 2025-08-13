@@ -51,9 +51,38 @@ export default function MovieAnalyzer() {
   });
 
   // Analysis hooks
-  const videoElement = document.querySelector('video') as HTMLVideoElement;
+  const [videoElement, setVideoElement] = useState<HTMLVideoElement | null>(null);
   const { analysis: facialAnalysis } = useFacialDetection(videoElement, facialDetectionEnabled && isRecording);
   const { analysis: audioAnalysis } = useAudioAnalysis(stream, audioAnalysisEnabled && isRecording);
+
+  // Set video element reference after component mounts
+  useEffect(() => {
+    const findVideoElement = () => {
+      const video = document.querySelector('video') as HTMLVideoElement;
+      if (video) {
+        setVideoElement(video);
+      } else {
+        // Retry finding video element
+        setTimeout(findVideoElement, 100);
+      }
+    };
+    
+    if (stream) {
+      findVideoElement();
+    }
+
+    // Listen for custom video ready event
+    const handleVideoReady = (event: any) => {
+      if (event.detail) {
+        setVideoElement(event.detail);
+      }
+    };
+
+    window.addEventListener('videoReady', handleVideoReady);
+    return () => {
+      window.removeEventListener('videoReady', handleVideoReady);
+    };
+  }, [stream]);
 
   // Session duration timer
   useEffect(() => {
@@ -129,8 +158,9 @@ export default function MovieAnalyzer() {
     const emotion = facialAnalysis?.emotion || 'neutral';
     const sentiment = audioAnalysis?.sentiment || 'neutral';
     const confidence = Math.min(
-      (facialAnalysis?.confidence || 50) + (audioAnalysis?.confidence || 50)
-    ) / 2;
+      ((facialAnalysis?.confidence || 50) + (audioAnalysis?.confidence || 50)) / 2,
+      99
+    );
 
     const predictionTexts = {
       happy: ['You\'re enjoying this!', 'This scene is making you smile!', 'You seem delighted!'],
@@ -147,6 +177,8 @@ export default function MovieAnalyzer() {
 
     const engagementLevel: Engagement = confidence > 80 ? 'very-high' : confidence > 60 ? 'high' : confidence > 40 ? 'medium' : 'low';
 
+    console.log('Generating prediction:', { emotion, sentiment, confidence, predictionText });
+    
     createPredictionMutation.mutate({
       emotion,
       sentiment,
@@ -160,7 +192,7 @@ export default function MovieAnalyzer() {
 
   // Generate predictions based on sensitivity setting
   useEffect(() => {
-    if (!isRecording) return;
+    if (!isRecording || !sessionId) return;
 
     const intervals = {
       low: 3000,
@@ -168,9 +200,12 @@ export default function MovieAnalyzer() {
       high: 500,
     };
 
+    // Generate first prediction immediately when recording starts
+    setTimeout(generatePrediction, 1000); // Wait 1 second for analysis to start
+
     const interval = setInterval(generatePrediction, intervals[predictionSensitivity]);
     return () => clearInterval(interval);
-  }, [isRecording, predictionSensitivity, generatePrediction]);
+  }, [isRecording, predictionSensitivity, generatePrediction, sessionId]);
 
   // Event handlers
   const handleRequestPermissions = async () => {

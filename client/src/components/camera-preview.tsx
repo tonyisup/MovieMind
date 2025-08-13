@@ -29,6 +29,10 @@ export function CameraPreview({
   useEffect(() => {
     if (videoRef.current && stream) {
       videoRef.current.srcObject = stream;
+      // Trigger a custom event to notify when video is ready
+      videoRef.current.addEventListener('loadedmetadata', () => {
+        window.dispatchEvent(new CustomEvent('videoReady', { detail: videoRef.current }));
+      });
     }
   }, [stream]);
 
