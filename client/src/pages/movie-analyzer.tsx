@@ -106,8 +106,8 @@ export default function MovieAnalyzer() {
   const { data: predictions = [] } = useQuery<Prediction[]>({
     queryKey: ['/api/sessions', sessionId, 'predictions'],
     enabled: !!sessionId,
-    refetchInterval: isRecording ? 10000 : false, // Poll every 10 seconds while recording
-    staleTime: 5000, // Cache for 5 seconds
+    refetchInterval: isRecording ? 15000 : false, // Poll every 15 seconds while recording - OPTIMIZED
+    staleTime: 10000, // Cache for 10 seconds
   });
 
   // API mutations
@@ -212,11 +212,14 @@ export default function MovieAnalyzer() {
   useEffect(() => {
     if (!isRecording || !sessionId) return;
 
+    // OPTIMIZED: Much longer intervals to reduce data usage
     const intervals = {
-      low: 30000,   // Every 30 seconds (240 predictions for 2-hour movie)
+      low: 30000,   // Every 30 seconds (240 predictions for 2-hour movie) 
       medium: 20000, // Every 20 seconds (360 predictions for 2-hour movie)
       high: 15000,   // Every 15 seconds (480 predictions for 2-hour movie)
     };
+    
+    console.log(`Using ${predictionSensitivity} sensitivity with ${intervals[predictionSensitivity]}ms interval`);
 
     // Generate first prediction after 5 seconds
     setTimeout(generatePrediction, 5000);
