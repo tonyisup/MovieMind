@@ -177,6 +177,17 @@ export default function MovieAnalyzer() {
       angry: ['This scene is frustrating you', 'You seem annoyed', 'Strong negative reaction'],
       fearful: ['Suspenseful moment!', 'You look tense', 'Nerve-wracking scene'],
       disgusted: ['Not impressed', 'This doesn\'t appeal to you', 'Negative reaction detected'],
+      confused: ['You look confused about what\'s happening', 'This plot is puzzling you', 'You seem lost in the storyline'],
+      disbelief: ['You can\'t believe what just happened!', 'That\'s hard to accept', 'Your disbelief is showing'],
+      contempt: ['You seem unimpressed', 'That was beneath your expectations', 'You\'re showing disdain'],
+      bored: ['This isn\'t holding your attention', 'You seem disengaged', 'Waiting for something interesting'],
+      amused: ['You find this entertaining', 'That\'s amusing you', 'You\'re clearly entertained'],
+      excited: ['You\'re getting excited!', 'This is building anticipation', 'You\'re on the edge of your seat!'],
+      worried: ['You look concerned', 'This is making you anxious', 'You\'re worried about what\'s next'],
+      skeptical: ['You\'re not buying this', 'That seems doubtful to you', 'You\'re questioning the story'],
+      impressed: ['That impressed you!', 'You\'re clearly impressed', 'That exceeded your expectations'],
+      shocked: ['You\'re completely shocked!', 'That was totally unexpected!', 'Your shock is evident'],
+      frustrated: ['This is frustrating you', 'You seem annoyed by this', 'Your patience is being tested'],
     };
 
     const texts = predictionTexts[emotion] || predictionTexts.neutral;

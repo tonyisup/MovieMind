@@ -41,7 +41,11 @@ export type InsertPrediction = z.infer<typeof insertPredictionSchema>;
 export type AnalysisSession = typeof analysisSession.$inferSelect;
 export type Prediction = typeof prediction.$inferSelect;
 
-export const EmotionEnum = z.enum(['happy', 'sad', 'surprised', 'neutral', 'angry', 'fearful', 'disgusted']);
+export const EmotionEnum = z.enum([
+  'happy', 'sad', 'surprised', 'neutral', 'angry', 'fearful', 'disgusted',
+  'confused', 'disbelief', 'contempt', 'bored', 'amused', 'excited', 
+  'worried', 'skeptical', 'impressed', 'shocked', 'frustrated'
+]);
 export const SentimentEnum = z.enum(['positive', 'negative', 'neutral', 'mixed']);
 export const EngagementEnum = z.enum(['low', 'medium', 'high', 'very-high']);
 
