@@ -158,9 +158,15 @@ export default function MovieAnalyzer() {
     },
   });
 
-  // Generate predictions based on analysis
+  // Generate predictions based on analysis - with throttling
   const generatePrediction = useCallback(() => {
     if (!isRecording || !sessionId) return;
+    
+    // THROTTLE: Prevent multiple simultaneous predictions
+    if (createPredictionMutation.isPending) {
+      console.log('Skipping prediction - previous one still in progress');
+      return;
+    }
 
     const emotion = facialAnalysis?.emotion || 'neutral';
     const sentiment = audioAnalysis?.sentiment || 'neutral';
@@ -221,12 +227,22 @@ export default function MovieAnalyzer() {
     
     console.log(`DATA OPTIMIZED: Using ${predictionSensitivity} sensitivity with ${intervals[predictionSensitivity]}ms interval`);
 
+    // SINGLE TIMER: Only one prediction generation timer
+    let timeoutId: number;
+    let intervalId: number;
+    
     // Generate first prediction after 5 seconds
-    setTimeout(generatePrediction, 5000);
+    timeoutId = window.setTimeout(() => {
+      generatePrediction();
+      // Then start the interval
+      intervalId = window.setInterval(generatePrediction, intervals[predictionSensitivity]);
+    }, 5000);
 
-    const interval = setInterval(generatePrediction, intervals[predictionSensitivity]);
-    return () => clearInterval(interval);
-  }, [isRecording, predictionSensitivity, generatePrediction, sessionId]);
+    return () => {
+      if (timeoutId) clearTimeout(timeoutId);
+      if (intervalId) clearInterval(intervalId);
+    };
+  }, [isRecording, predictionSensitivity, sessionId]); // REMOVED generatePrediction from deps to prevent recreation
 
   // Event handlers
   const handleRequestPermissions = async () => {
